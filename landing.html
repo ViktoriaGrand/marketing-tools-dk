@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketingAudit.dk — Find out where your budget goes</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:    #0a0a0f;
+      --bg-card:    #13131f;
+      --bg-card2:   #1a1a2e;
+      --accent1:    #7c3aed;
+      --accent2:    #2563eb;
+      --accent3:    #06b6d4;
+      --text-main:  #f1f5f9;
+      --text-muted: #94a3b8;
+      --border:     rgba(255,255,255,0.07);
+      --radius:     16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND GLOW ── */
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,58,237,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(37,99,235,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 60% 30%, rgba(6,182,212,0.10) 0%, transparent 50%);
+    }
+
+    /* ── LANGUAGE SWITCHER ── */
+    .lang-bar {
+      position: fixed; top: 16px; right: 20px; z-index: 100;
+      display: flex; gap: 6px;
+    }
+    .lang-btn {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px; font-weight: 600;
+      padding: 6px 14px; border-radius: 20px;
+      cursor: pointer; transition: all .2s;
+    }
+    .lang-btn:hover { color: var(--text-main); border-color: var(--accent1); }
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; border-color: transparent;
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 900px; margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 100px 0 60px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.35);
+      color: #a78bfa;
+      font-size: 13px; font-weight: 600;
+      padding: 6px 18px; border-radius: 20px;
+      margin-bottom: 28px; letter-spacing: .5px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 800; line-height: 1.15;
+      margin-bottom: 22px;
+    }
+
+    .grad-text {
+      background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-muted);
+      max-width: 620px; margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    /* ── CTA BUTTON ── */
+    .cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+    .btn-cta {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+      color: #fff; font-size: 1.05rem; font-weight: 700;
+      padding: 16px 38px; border-radius: 50px;
+      border: none; cursor: pointer;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+    .btn-cta:hover { transform: translateY(-2px) scale(1.03); animation: none; box-shadow: 0 12px 40px rgba(124,58,237,0.5); }
+
+    @keyframes pulse-glow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.5), 0 8px 30px rgba(124,58,237,0.3); }
+      50%      { box-shadow: 0 0 0 14px rgba(124,58,237,0), 0 8px 30px rgba(37,99,235,0.4); }
+    }
+
+    .microcopy {
+      font-size: 13px; color: var(--text-muted);
+      display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+    }
+    .microcopy span::before { content: "✓ "; color: #34d399; }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 60px 0 0;
+    }
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 10px 22px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px;
+    }
+    .stat-pill strong { font-size: 1.2rem; color: #a78bfa; }
+
+    /* ── SECTION TITLE ── */
+    .section { margin-top: 90px; }
+    .section-label {
+      text-align: center; margin-bottom: 12px;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--accent3);
+    }
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+      font-weight: 700; margin-bottom: 10px;
+    }
+    .section-sub {
+      text-align: center; color: var(--text-muted);
+      font-size: .95rem; margin-bottom: 46px;
+      max-width: 520px; margin-left: auto; margin-right: auto;
+    }
+
+    /* ── CARDS GRID ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 26px;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .card:nth-child(1)::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .card:nth-child(2)::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .card:nth-child(3)::before { background: linear-gradient(90deg, #0891b2, #22d3ee); }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(124,58,237,0.3);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .icon-wrap {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .card:nth-child(1) .icon-wrap { background: rgba(124,58,237,0.15); }
+    .card:nth-child(2) .icon-wrap { background: rgba(37,99,235,0.15); }
+    .card:nth-child(3) .icon-wrap { background: rgba(6,182,212,0.15); }
+
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .card p  { font-size: .9rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── FOR WHOM ── */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .audience-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color .2s;
+    }
+    .audience-card:hover { border-color: rgba(124,58,237,0.4); }
+    .audience-emoji { font-size: 2rem; }
+    .audience-card h4 { font-size: .95rem; font-weight: 700; }
+    .audience-card p  { font-size: .85rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── WHY BLOCK ── */
+    .why-block {
+      background: linear-gradient(135deg, rgba(124,58,237,0.12) 0%, rgba(37,99,235,0.12) 100%);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      margin-top: 90px;
+      text-align: center;
+    }
+    .why-block h2 { font-size: clamp(1.3rem,3vw,1.9rem); font-weight: 700; margin-bottom: 16px; }
+    .why-block p  { color: var(--text-muted); font-size: .95rem; line-height: 1.75; max-width: 580px; margin: 0 auto 28px; }
+    .why-list {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      margin-bottom: 36px;
+    }
+    .why-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 20px; font-size: .88rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .why-item .check { color: #34d399; font-weight: 700; }
+
+    /* ── PRICE TAG ── */
+    .price-tag {
+      display: inline-block;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 36px;
+      margin-bottom: 30px;
+    }
+    .price-from { font-size: .8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .price-val  { font-size: 2.4rem; font-weight: 800; color: var(--text-main); }
+    .price-cur  { font-size: 1rem; color: var(--text-muted); margin-left: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding-top: 60px;
+      font-size: .82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 90px;
+      position: relative; z-index: 1;
+    }
+    footer a { color: #a78bfa; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .hero { padding: 80px 0 40px; }
+      .btn-cta { width: 100%; justify-content: center; font-size: .95rem; }
+      .why-block { padding: 28px 20px; }
+      .cards { grid-template-columns: 1fr; }
+      .audience-grid { grid-template-columns: 1fr 1fr; }
+      .stats { gap: 8px; }
+      .stat-pill { font-size: 12px; padding: 8px 16px; }
+      .microcopy { gap: 10px; }
+    }
+    @media (max-width: 420px) {
+      .audience-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── FADE-IN ANIMATION ── */
+    .fade-up {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- LANGUAGE SWITCHER -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn"        onclick="setLang('da')">DA</button>
+  <button class="lang-btn"        onclick="setLang('ru')">RU</button>
+</div>
+
+<div class="wrapper">
+
+  <!-- ══ HERO ══ -->
+  <section class="hero fade-up">
+    <div class="badge" data-i="badge">AI Marketing Tool · Denmark</div>
+
+    <h1>
+      <span data-i="h1a">Find out where your</span><br>
+      <span class="grad-text" data-i="h1b">marketing budget goes</span>
+    </h1>
+
+    <p data-i="hero-p">
+      Answer 10 questions and get a personal AI report with your key
+      growth opportunities — in under 10 minutes, without hiring a consultant.
+    </p>
+
+    <div class="cta-wrap">
+      <button class="btn-cta" onclick="ctaClick()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i="cta-btn">Start free audit →</span>
+      </button>
+      <div class="microcopy">
+        <span data-i="micro1">Free</span>
+        <span data-i="micro2">No registration</span>
+        <span data-i="micro3">Result in 10 min</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-pill">
+        <strong>200+</strong>
+        <span data-i="stat1">companies in Denmark</span>
+      </div>
+      <div class="stat-pill">
+        <strong>10 min</strong>
+        <span data-i="stat2">to get result</span>
+      </div>
+      <div class="stat-pill">
+        <strong>97%</strong>
+        <span data-i="stat3">recommend us</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BENEFITS ══ -->
+  <section class="section fade-up">
+    <p class="section-label" data-i="ben-label">Benefits</p>
+    <h2 class="section-title" data-i="ben-title">3 reasons to start today</h2>
+    <p class="section-sub" data-i="ben-sub">No guessing. No generic advice. Just clear answers for your business.</p>
+
+    <div class="cards">
+
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </div>
+        <h3 data-i="c1-h">Instant diagnosis</h3>
+        <p data-i="c1-p">
+          In 10 minutes you get a full picture of your marketing: what works,
+          what doesn't, and exactly where you're losing money right now.
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <h3 data-i="c2-h">Concrete action plan</h3>
+        <p data-i="c2-p">
+          No vague tips — you get a prioritised list of specific steps
+          with expected impact on leads and revenue.
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3 data-i="c3-h">PDF report you can use</h3>
+        <p data-i="c3-p">
+          Ready-to-share PDF with your audit results — present it to your team,
+          agency, or investor without additional preparation.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ FOR WHOM ══ -->
+  <section class="section fade-up">
+    <p class="section-label" data-i="aud-label">Target audience</p>
+    <h2 class="section-title" data-i="aud-title">Who is this for?</h2>
+    <p class="section-sub" data-i="aud-sub">MarketingAudit.dk is built for Danish businesses at every stage.</p>
+
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="audience-emoji">👔</div>
+        <h4 data-i="a1-h">Business owners</h4>
+        <p data-i="a1-p">Who spend on marketing and want to finally understand what works and what doesn't.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">📣</div>
+        <h4 data-i="a2-h">Marketers</h4>
+        <p data-i="a2-p">Who need a fast audit report to present clear priorities to management or clients.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">🚀</div>
+        <h4 data-i="a3-h">Startups</h4>
+        <p data-i="a3-p">Entering the Danish market and needing a structured starting point for their marketing.</p>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">🏪</div>
+        <h4 data-i="a4-h">E-commerce</h4>
+        <p data-i="a4-p">Online stores that want to find out why ads don't convert and what to fix first.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ WHY BENEFICIAL ══ -->
+  <div class="why-block fade-up">
+    <h2><span class="grad-text" data-i="why-h">Why is it worth it?</span></h2>
+    <p data-i="why-p">
+      Most businesses lose 30–50% of their marketing budget on channels and
+      messages that simply don't work — without even knowing it. This audit
+      shows you exactly where to stop wasting money and where to invest more.
+    </p>
+
+    <div class="why-list">
+      <div class="why-item"><span class="check">✓</span> <span data-i="w1">Replaces a 10.000 kr consultant</span></div>
+      <div class="why-item"><span class="check">✓</span> <span data-i="w2">Danish market benchmarks</span></div>
+      <div class="why-item"><span class="check">✓</span> <span data-i="w3">Action plan for next 90 days</span></div>
+      <div class="why-item"><span class="check">✓</span> <span data-i="w4">Available in EN & DA</span></div>
+      <div class="why-item"><span class="check">✓</span> <span data-i="w5">Instant PDF result</span></div>
+    </div>
+
+    <div class="price-tag">
+      <div class="price-from" data-i="price-from">Starting from</div>
+      <span class="price-val">997</span>
+      <span class="price-cur">DKK</span>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="btn-cta" onclick="ctaClick()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i="cta-btn2">Start free audit — takes just 10 min →</span>
+      </button>
+      <div class="microcopy">
+        <span data-i="micro1b">Free</span>
+        <span data-i="micro2b">No registration</span>
+        <span data-i="micro3b">Result instantly</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<footer>
+  <p>© 2025 <a href="#">MarketingTools.dk</a> · Copenhagen, Denmark</p>
+  <p style="margin-top:6px"><a href="#" data-i="footer-privacy">Privacy Policy</a> · <a href="#" data-i="footer-terms">Terms of Use</a></p>
+</footer>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+  // ── TRANSLATIONS ──
+  const T = {
+    en: {
+      badge:         "AI Marketing Tool · Denmark",
+      h1a:           "Find out where your",
+      h1b:           "marketing budget goes",
+      "hero-p":      "Answer 10 questions and get a personal AI report with your key growth opportunities — in under 10 minutes, without hiring a consultant.",
+      "cta-btn":     "Start free audit →",
+      "cta-btn2":    "Start free audit — takes just 10 min →",
+      micro1:        "Free", micro2: "No registration", micro3: "Result in 10 min",
+      micro1b:       "Free", micro2b: "No registration", micro3b: "Result instantly",
+      stat1:         "companies in Denmark", stat2: "to get result", stat3: "recommend us",
+      "ben-label":   "Benefits",
+      "ben-title":   "3 reasons to start today",
+      "ben-sub":     "No guessing. No generic advice. Just clear answers for your business.",
+      "c1-h":        "Instant diagnosis",
+      "c1-p":        "In 10 minutes you get a full picture of your marketing: what works, what doesn't, and exactly where you're losing money right now.",
+      "c2-h":        "Concrete action plan",
+      "c2-p":        "No vague tips — you get a prioritised list of specific steps with expected impact on leads and revenue.",
+      "c3-h":        "PDF report you can use",
+      "c3-p":        "Ready-to-share PDF with your audit results — present it to your team, agency, or investor without additional preparation.",
+      "aud-label":   "Target audience",
+      "aud-title":   "Who is this for?",
+      "aud-sub":     "MarketingAudit.dk is built for Danish businesses at every stage.",
+      "a1-h":        "Business owners",
+      "a1-p":        "Who spend on marketing and want to finally understand what works and what doesn't.",
+      "a2-h":        "Marketers",
+      "a2-p":        "Who need a fast audit report to present clear priorities to management or clients.",
+      "a3-h":        "Startups",
+      "a3-p":        "Entering the Danish market and needing a structured starting point for their marketing.",
+      "a4-h":        "E-commerce",
+      "a4-p":        "Online stores that want to find out why ads don't convert and what to fix first.",
+      "why-h":       "Why is it worth it?",
+      "why-p":       "Most businesses lose 30–50% of their marketing budget on channels and messages that simply don't work — without even knowing it. This audit shows you exactly where to stop wasting money and where to invest more.",
+      w1:            "Replaces a 10.000 kr consultant",
+      w2:            "Danish market benchmarks",
+      w3:            "Action plan for next 90 days",
+      w4:            "Available in EN & DA",
+      w5:            "Instant PDF result",
+      "price-from":  "Starting from",
+      "footer-privacy": "Privacy Policy",
+      "footer-terms":   "Terms of Use",
+    },
+    da: {
+      badge:         "AI-marketingværktøj · Danmark",
+      h1a:           "Find ud af, hvor dit",
+      h1b:           "marketingbudget forsvinder",
+      "hero-p":      "Besvar 10 spørgsmål og modtag en personlig AI-rapport med dine vigtigste vækstmuligheder — på under 10 minutter, uden at hyre en konsulent.",
+      "cta-btn":     "Start gratis audit →",
+      "cta-btn2":    "Start gratis audit — tager kun 10 min →",
+      micro1: "Gratis", micro2: "Ingen registrering", micro3: "Resultat på 10 min",
+      micro1b:"Gratis", micro2b:"Ingen registrering", micro3b:"Resultat øjeblikkeligt",
+      stat1: "virksomheder i Danmark", stat2: "til at få resultat", stat3: "anbefaler os",
+      "ben-label":   "Fordele",
+      "ben-title":   "3 grunde til at starte i dag",
+      "ben-sub":     "Ingen gætteri. Ingen generiske råd. Kun klare svar til din virksomhed.",
+      "c1-h":        "Øjeblikkelig diagnose",
+      "c1-p":        "På 10 minutter får du et fuldt billede af din markedsføring: hvad der virker, hvad der ikke gør, og præcis hvor du taber penge lige nu.",
+      "c2-h":        "Konkret handlingsplan",
+      "c2-p":        "Ingen vage tips — du får en prioriteret liste over specifikke trin med forventet effekt på leads og omsætning.",
+      "c3-h":        "PDF-rapport du kan bruge",
+      "c3-p":        "Klar-til-deling PDF med dine auditresultater — præsenter den til dit team, bureau eller investor uden yderligere forberedelse.",
+      "aud-label":   "Målgruppe",
+      "aud-title":   "Hvem er det til?",
+      "aud-sub":     "MarketingAudit.dk er bygget til danske virksomheder på alle stadier.",
+      "a1-h":        "Virksomhedsejere",
+      "a1-p":        "Der bruger penge på markedsføring og endelig vil forstå, hvad der virker og hvad der ikke gør.",
+      "a2-h":        "Marketingfolk",
+      "a2-p":        "Der har brug for en hurtig auditrapport til at præsentere klare prioriteter for ledelsen eller kunder.",
+      "a3-h":        "Startups",
+      "a3-p":        "Der træder ind på det danske marked og har brug for et struktureret udgangspunkt for deres markedsføring.",
+      "a4-h":        "E-handel",
+      "a4-p":        "Netbutikker der vil finde ud af, hvorfor annoncer ikke konverterer, og hvad der skal fixes først.",
+      "why-h":       "Hvorfor er det det værd?",
+      "why-p":       "De fleste virksomheder taber 30–50% af deres marketingbudget på kanaler og budskaber, der simpelthen ikke virker — uden overhovedet at vide det. Denne audit viser dig præcis, hvor du skal stoppe med at spilde penge og hvor du skal investere mere.",
+      w1:            "Erstatter en konsulent til 10.000 kr",
+      w2:            "Danske markedsbenchmarks",
+      w3:            "Handlingsplan for de næste 90 dage",
+      w4:            "Tilgængelig på EN og DA",
+      w5:            "Øjeblikkeligt PDF-resultat",
+      "price-from":  "Fra",
+      "footer-privacy": "Privatlivspolitik",
+      "footer-terms":   "Vilkår og betingelser",
+    },
+    ru: {
+      badge:         "AI-инструмент · Дания",
+      h1a:           "Узнай, куда уходит твой",
+      h1b:           "маркетинговый бюджет",
+      "hero-p":      "Ответь на 10 вопросов и получи персональный AI-отчёт с ключевыми точками роста — за 10 минут, без дорогостоящего консультанта.",
+      "cta-btn":     "Начать бесплатный аудит →",
+      "cta-btn2":    "Начать бесплатный аудит — займёт 10 минут →",
+      micro1: "Бесплатно", micro2: "Без регистрации", micro3: "Результат за 10 мин",
+      micro1b:"Бесплатно", micro2b:"Без регистрации", micro3b:"Результат сразу",
+      stat1: "компаний в Дании", stat2: "до получения результата", stat3: "рекомендуют нас",
+      "ben-label":   "Преимущества",
+      "ben-title":   "3 причины начать сегодня",
+      "ben-sub":     "Никаких догадок. Никаких общих советов. Только чёткие ответы для твоего бизнеса.",
+      "c1-h":        "Мгновенная диагностика",
+      "c1-p":        "За 10 минут ты получаешь полную картину маркетинга: что работает, что нет, и где именно прямо сейчас теряются деньги.",
+      "c2-h":        "Конкретный план действий",
+      "c2-p":        "Никаких размытых советов — приоритетный список конкретных шагов с ожидаемым влиянием на лиды и выручку.",
+      "c3-h":        "PDF-отчёт готовый к использованию",
+      "c3-p":        "Готовый к отправке PDF с результатами аудита — представь команде, агентству или инвестору без дополнительной подготовки.",
+      "aud-label":   "Целевая аудитория",
+      "aud-title":   "Для кого это?",
+      "aud-sub":     "MarketingAudit.dk создан для датского бизнеса на любом этапе.",
+      "a1-h":        "Владельцы бизнеса",
+      "a1-p":        "Которые тратят на маркетинг и хотят наконец понять, что работает, а что нет.",
+      "a2-h":        "Маркетологи",
+      "a2-p":        "Которым нужен быстрый аудит-отчёт для представления чётких приоритетов руководству или клиентам.",
+      "a3-h":        "Стартапы",
+      "a3-p":        "Выходящие на датский рынок и нуждающиеся в структурированной отправной точке для маркетинга.",
+      "a4-h":        "E-commerce",
+      "a4-p":        "Интернет-магазины, которые хотят понять, почему реклама не конвертирует, и что исправить в первую очередь.",
+      "why-h":       "Почему это выгодно?",
+      "why-p":       "Большинство компаний теряют 30–50% маркетингового бюджета на каналах и сообщениях, которые просто не работают — даже не подозревая об этом. Этот аудит покажет тебе точно, где перестать тратить деньги и куда инвестировать больше.",
+      w1:            "Заменяет консультанта за 10.000 kr",
+      w2:            "Бенчмарки датского рынка",
+      w3:            "План действий на 90 дней",
+      w4:            "На английском и датском",
+      w5:            "Мгновенный PDF-результат",
+      "price-from":  "От",
+      "footer-privacy": "Политика конфиденциальности",
+      "footer-terms":   "Условия использования",
+    }
+  };
+
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+    const dict = T[lang];
+    document.querySelectorAll('[data-i]').forEach(el => {
+      const key = el.getAttribute('data-i');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+    });
+    document.documentElement.lang = lang;
+  }
+
+  // ── CTA click ──
+  function ctaClick() {
+    const msgs = {
+      en: "🚀 Coming soon! Leave your email and we'll notify you at launch.",
+      da: "🚀 Kommer snart! Efterlad din email og vi giver dig besked ved lancering.",
+      ru: "🚀 Скоро запуск! Оставь email — уведомим при старте."
+    };
+    alert(msgs[currentLang]);
+  }
+
+  // ── Scroll fade-in ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

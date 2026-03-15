@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Digital Products · Marketing Strategist · Denmark</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #07070f;
+      --bg-card:  #10101e;
+      --bg-card2: #161628;
+      --p1: #7c3aed; --p2: #2563eb; --p3: #06b6d4;
+      --text: #f1f5f9; --muted: #94a3b8;
+      --border: rgba(255,255,255,0.07);
+      --r: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* ── GLOW BG ── */
+    .glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 5%,  rgba(124,58,237,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(37,99,235,.15)  0%, transparent 60%),
+        radial-gradient(ellipse 40% 35% at 55% 45%, rgba(6,182,212,.10)  0%, transparent 50%);
+    }
+
+    /* ── LANG ── */
+    .lang-bar {
+      position: fixed; top: 16px; right: 20px; z-index: 200;
+      display: flex; gap: 6px;
+    }
+    .lb {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; font-weight: 600;
+      padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all .2s;
+    }
+    .lb:hover { color: var(--text); border-color: var(--p1); }
+    .lb.on {
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      color: #fff; border-color: transparent;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(7,7,15,.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.1rem; font-weight: 800; letter-spacing: -.3px; }
+    .logo span { background: linear-gradient(135deg,#a78bfa,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      color: #fff; border: none; font-size: .88rem; font-weight: 700;
+      padding: 9px 22px; border-radius: 50px; cursor: pointer; transition: opacity .2s;
+    }
+    .nav-cta:hover { opacity: .85; }
+    @media(max-width:700px){
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+    }
+
+    /* ── WRAPPER ── */
+    .w { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center; padding: 120px 0 80px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,.15); border: 1px solid rgba(124,58,237,.35);
+      color: #a78bfa; font-size: 13px; font-weight: 600;
+      padding: 7px 20px; border-radius: 50px; margin-bottom: 32px;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: blink 1.8s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 7vw, 4.2rem);
+      font-weight: 900; line-height: 1.1; margin-bottom: 24px;
+      letter-spacing: -.02em;
+    }
+    .gt {
+      background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem); color: var(--muted);
+      max-width: 640px; margin: 0 auto 48px; line-height: 1.75;
+    }
+
+    /* avatar */
+    .avatar-ring {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--p1), var(--p3));
+      padding: 3px; margin: 0 auto 32px;
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: var(--bg-card2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem;
+    }
+
+    /* CTA row */
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 56px; }
+    .btn-main {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      color: #fff; font-size: 1rem; font-weight: 700;
+      padding: 15px 36px; border-radius: 50px; border: none; cursor: pointer;
+      animation: pulse 2.5s ease-in-out infinite; transition: transform .2s;
+    }
+    .btn-main:hover { transform: translateY(-2px); animation: none; box-shadow: 0 12px 40px rgba(124,58,237,.5); }
+    @keyframes pulse {
+      0%,100%{ box-shadow: 0 0 0 0 rgba(124,58,237,.5), 0 8px 30px rgba(124,58,237,.3); }
+      50%    { box-shadow: 0 0 0 14px rgba(124,58,237,0), 0 8px 30px rgba(37,99,235,.4); }
+    }
+    .btn-sec {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; border: 1px solid rgba(255,255,255,.15);
+      color: var(--text); font-size: 1rem; font-weight: 600;
+      padding: 15px 36px; border-radius: 50px; cursor: pointer; transition: all .2s;
+    }
+    .btn-sec:hover { border-color: var(--p1); background: rgba(124,58,237,.1); }
+
+    /* trust pills */
+    .trust { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .tp {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 50px; padding: 8px 20px; font-size: 13px; color: var(--muted);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .tp svg { flex-shrink: 0; }
+
+    /* ── SECTION BASE ── */
+    section { padding: 90px 0; }
+    .sec-label {
+      text-align: center; font-size: 12px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--p3);
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      text-align: center; font-size: clamp(1.5rem,4vw,2.3rem);
+      font-weight: 800; margin-bottom: 12px; line-height: 1.2;
+    }
+    .sec-sub {
+      text-align: center; color: var(--muted); font-size: .95rem;
+      max-width: 540px; margin: 0 auto 52px; line-height: 1.7;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    }
+    .about-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 28px 26px;
+      transition: border-color .25s, transform .25s;
+    }
+    .about-card:hover { border-color: rgba(124,58,237,.35); transform: translateY(-4px); }
+    .about-icon { font-size: 2.2rem; margin-bottom: 16px; }
+    .about-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .about-card p { font-size: .88rem; color: var(--muted); line-height: 1.7; }
+    @media(max-width:600px){ .about-grid { grid-template-columns: 1fr; } }
+
+    /* ── PRODUCTS ── */
+    .products-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .prod-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 24px 22px;
+      position: relative; overflow: hidden;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      cursor: default;
+    }
+    .prod-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .prod-card:nth-child(1)::before  { background: linear-gradient(90deg,#7c3aed,#a78bfa); }
+    .prod-card:nth-child(2)::before  { background: linear-gradient(90deg,#2563eb,#60a5fa); }
+    .prod-card:nth-child(3)::before  { background: linear-gradient(90deg,#0891b2,#22d3ee); }
+    .prod-card:nth-child(4)::before  { background: linear-gradient(90deg,#059669,#34d399); }
+    .prod-card:nth-child(5)::before  { background: linear-gradient(90deg,#d97706,#fbbf24); }
+    .prod-card:nth-child(6)::before  { background: linear-gradient(90deg,#dc2626,#f87171); }
+    .prod-card:nth-child(7)::before  { background: linear-gradient(90deg,#7c3aed,#06b6d4); }
+    .prod-card:nth-child(8)::before  { background: linear-gradient(90deg,#2563eb,#34d399); }
+    .prod-card:nth-child(9)::before  { background: linear-gradient(90deg,#d97706,#7c3aed); }
+    .prod-card:nth-child(10)::before { background: linear-gradient(90deg,#0891b2,#a78bfa); }
+    .prod-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(124,58,237,.3);
+      box-shadow: 0 20px 50px rgba(0,0,0,.4);
+    }
+    .prod-num {
+      font-size: .75rem; font-weight: 700; letter-spacing: 1px;
+      color: var(--muted); margin-bottom: 10px; text-transform: uppercase;
+    }
+    .prod-name { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .prod-desc { font-size: .85rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .prod-tag {
+      display: inline-block; background: rgba(255,255,255,.06);
+      border: 1px solid var(--border); border-radius: 50px;
+      font-size: .75rem; color: var(--muted); padding: 3px 12px;
+    }
+
+    /* ── PROCESS ── */
+    .process-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0; position: relative;
+    }
+    .step {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 32px 26px; text-align: center; position: relative;
+      transition: border-color .2s;
+    }
+    .step:first-child { border-radius: var(--r) 0 0 var(--r); }
+    .step:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+    .step + .step { border-left: none; }
+    .step:hover { border-color: rgba(124,58,237,.3); z-index:1; }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--p1), var(--p2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem; margin: 0 auto 16px;
+    }
+    .step h4 { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
+    .step p  { font-size: .83rem; color: var(--muted); line-height: 1.6; }
+    @media(max-width:700px){
+      .process-steps { grid-template-columns: 1fr; }
+      .step:first-child { border-radius: var(--r) var(--r) 0 0; }
+      .step:last-child  { border-radius: 0 0 var(--r) var(--r); }
+      .step + .step { border-left: 1px solid var(--border); border-top: none; }
+    }
+
+    /* ── WHY ME ── */
+    .why-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .why-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 26px 22px;
+      transition: transform .25s, border-color .25s;
+    }
+    .why-card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,.3); }
+    .why-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .wc1 .why-icon { background: rgba(124,58,237,.15); }
+    .wc2 .why-icon { background: rgba(37,99,235,.15); }
+    .wc3 .why-icon { background: rgba(6,182,212,.15); }
+    .wc4 .why-icon { background: rgba(52,211,153,.15); }
+    .why-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
+    .why-card p  { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── NUMBERS ── */
+    .nums {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+      margin: 60px 0;
+    }
+    .num-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 28px 36px; text-align: center;
+      min-width: 160px;
+    }
+    .num-val { font-size: 2.4rem; font-weight: 900; }
+    .num-val.c1 { color: #a78bfa; }
+    .num-val.c2 { color: #60a5fa; }
+    .num-val.c3 { color: #22d3ee; }
+    .num-val.c4 { color: #34d399; }
+    .num-label { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── FINAL CTA ── */
+    .final-cta {
+      background: linear-gradient(135deg, rgba(124,58,237,.15) 0%, rgba(37,99,235,.15) 100%);
+      border: 1px solid rgba(124,58,237,.2);
+      border-radius: 24px; padding: 64px 40px; text-align: center;
+      margin: 0 0 80px;
+    }
+    .final-cta h2 { font-size: clamp(1.5rem,4vw,2.4rem); font-weight: 800; margin-bottom: 18px; }
+    .final-cta p  { color: var(--muted); font-size: .95rem; line-height: 1.75; max-width: 560px; margin: 0 auto 36px; }
+    .contact-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 32px; }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-card2); border: 1px solid var(--border);
+      color: var(--muted); font-size: .88rem; font-weight: 600;
+      padding: 10px 22px; border-radius: 50px; text-decoration: none;
+      transition: all .2s;
+    }
+    .contact-link:hover { border-color: var(--p1); color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1; text-align: center;
+      padding: 32px 24px; border-top: 1px solid var(--border);
+      font-size: .82rem; color: var(--muted);
+    }
+    footer a { color: #a78bfa; text-decoration: none; }
+
+    /* ── FADE UP ── */
+    .fu { opacity:0; transform:translateY(28px); transition:opacity .6s ease, transform .6s ease; }
+    .fu.on { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<!-- LANG -->
+<div class="lang-bar">
+  <button class="lb on"  onclick="setLang('en')">EN</button>
+  <button class="lb"     onclick="setLang('da')">DA</button>
+  <button class="lb"     onclick="setLang('ru')">RU</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>Marketing</span>Tools.dk</div>
+  <ul class="nav-links">
+    <li><a href="#about"    data-i="nav1">About</a></li>
+    <li><a href="#products" data-i="nav2">Products</a></li>
+    <li><a href="#process"  data-i="nav3">Process</a></li>
+    <li><a href="#contact"  data-i="nav4">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollTo('contact')" data-i="nav-cta">Let's talk →</button>
+</nav>
+
+<div class="w">
+
+  <!-- ══ HERO ══ -->
+  <section class="hero fu" id="top">
+    <div class="avatar-ring"><div class="avatar-inner">🎯</div></div>
+
+    <div class="badge">
+      <span class="badge-dot"></span>
+      <span data-i="badge">Available for new projects · Denmark</span>
+    </div>
+
+    <h1>
+      <span data-i="h1a">I create AI digital products</span><br>
+      <span class="gt" data-i="h1b">for your business</span>
+    </h1>
+
+    <p class="hero-sub" data-i="hero-p">
+      Marketing strategist with MBA. I design and build AI-powered digital tools —
+      quizzes, calculators, funnels, bots and landing pages — that attract clients,
+      generate leads and automate your marketing.
+    </p>
+
+    <div class="cta-row">
+      <button class="btn-main" onclick="scrollTo('contact')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i="cta1">Discuss your project</span>
+      </button>
+      <button class="btn-sec" onclick="scrollTo('products')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span data-i="cta2">See what I create</span>
+      </button>
+    </div>
+
+    <div class="trust">
+      <div class="tp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i="t1">MBA in Marketing</span>
+      </div>
+      <div class="tp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i="t2">10+ years in digital marketing</span>
+      </div>
+      <div class="tp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i="t3">Danish & Scandinavian market</span>
+      </div>
+      <div class="tp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i="t4">AI-powered no-code tools</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ NUMBERS ══ -->
+  <div class="nums fu">
+    <div class="num-card"><div class="num-val c1">10+</div><div class="num-label" data-i="n1">Years in marketing</div></div>
+    <div class="num-card"><div class="num-val c2">50+</div><div class="num-label" data-i="n2">Projects completed</div></div>
+    <div class="num-card"><div class="num-val c3">10</div><div class="num-label" data-i="n3">AI product types</div></div>
+    <div class="num-card"><div class="num-val c4">3</div><div class="num-label" data-i="n4">Languages: EN · DA · RU</div></div>
+  </div>
+
+  <!-- ══ ABOUT ══ -->
+  <section id="about" class="fu">
+    <p class="sec-label" data-i="ab-label">About me</p>
+    <h2 class="sec-title" data-i="ab-title">Strategy meets technology</h2>
+    <p class="sec-sub" data-i="ab-sub">I combine deep marketing expertise with modern AI tools to build products that actually grow your business.</p>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🎓</div>
+        <h3 data-i="ab1-h">MBA · Marketing Strategist</h3>
+        <p data-i="ab1-p">Academic foundation in marketing strategy combined with 10+ years of hands-on experience in digital marketing, growth, and brand building across multiple industries.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🤖</div>
+        <h3 data-i="ab2-h">AI Product Creator</h3>
+        <p data-i="ab2-p">I design and build AI-powered digital products without writing code — from audit tools and calculators to email funnels and content generators — fast and affordable.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🇩🇰</div>
+        <h3 data-i="ab3-h">Danish Market Expert</h3>
+        <p data-i="ab3-p">Deep understanding of Danish consumer behaviour, B2B culture, and market dynamics. Every product I create is adapted to Scandinavian standards and values.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">⚡</div>
+        <h3 data-i="ab4-h">Fast delivery · No code</h3>
+        <p data-i="ab4-p">Using modern no-code and AI platforms I deliver ready products in days, not months — at a fraction of the cost of a traditional agency or development team.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PRODUCTS ══ -->
+  <section id="products" class="fu">
+    <p class="sec-label" data-i="pr-label">What I create</p>
+    <h2 class="sec-title" data-i="pr-title">10 types of AI digital products</h2>
+    <p class="sec-sub" data-i="pr-sub">Each product is tailored to your niche, audience, and business goals. I can build any of these for your project.</p>
+
+    <div class="products-grid">
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn1">01 · Audit Tool</div>
+        <div class="prod-name">MarketingAudit.dk</div>
+        <div class="prod-desc" data-i="pd1">AI quiz that diagnoses marketing problems and delivers a personalised PDF report with growth priorities.</div>
+        <span class="prod-tag" data-i="pt1">Quiz + PDF Report</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn2">02 · Brand Tool</div>
+        <div class="prod-name">BrandVoice Generator</div>
+        <div class="prod-desc" data-i="pd2">Generates a unique brand tone of voice with text examples ready to use across all channels.</div>
+        <span class="prod-tag" data-i="pt2">Web App · SaaS</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn3">03 · Content Tool</div>
+        <div class="prod-name">LinkedIn Content Planner</div>
+        <div class="prod-desc" data-i="pd3">Monthly AI content plan with post topics, hooks and copy tailored for the Danish B2B audience.</div>
+        <span class="prod-tag" data-i="pt3">Bot / Template</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn4">04 · Calculator</div>
+        <div class="prod-name">Pricing Strategy Calculator</div>
+        <div class="prod-desc" data-i="pd4">Calculates optimal pricing structure based on costs, competitors, and target margin with market benchmarks.</div>
+        <span class="prod-tag" data-i="pt4">Interactive Calculator</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn5">05 · Research Tool</div>
+        <div class="prod-name">CustomerPersona.ai</div>
+        <div class="prod-desc" data-i="pd5">Builds a detailed ideal customer profile with pains, motivations, objections, and communication channels.</div>
+        <span class="prod-tag" data-i="pt5">Quiz + PDF Persona</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn6">06 · Funnel</div>
+        <div class="prod-name">Email Funnel Builder DK</div>
+        <div class="prod-desc" data-i="pd6">Ready email funnel with AI copywriting adapted for Danish market — from first touch to purchase.</div>
+        <span class="prod-tag" data-i="pt6">Email Funnel</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn7">07 · ESG Toolkit</div>
+        <div class="prod-name">Green Marketing Toolkit</div>
+        <div class="prod-desc" data-i="pd7">Frameworks, checklists and templates for brands that want to communicate sustainability without greenwashing.</div>
+        <span class="prod-tag" data-i="pt7">Digital Toolkit</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn8">08 · Optimizer</div>
+        <div class="prod-name">AdBudget Optimizer</div>
+        <div class="prod-desc" data-i="pd8">Recommends how to split ad budget across Meta, Google, LinkedIn and TikTok with projected CPL and ROAS.</div>
+        <span class="prod-tag" data-i="pt8">Calculator + Report</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn9">09 · Copywriting</div>
+        <div class="prod-name">ConversionCopy AI</div>
+        <div class="prod-desc" data-i="pd9">AI copywriter that writes landing page texts, headlines and CTAs optimised for conversion in Danish and English.</div>
+        <span class="prod-tag" data-i="pt9">SaaS · Web App</span>
+      </div>
+
+      <div class="prod-card">
+        <div class="prod-num" data-i="pn10">10 · Strategy</div>
+        <div class="prod-name">StartupGTM Playbook</div>
+        <div class="prod-desc" data-i="pd10">Full go-to-market strategy with channels, budget, KPIs and 90-day action plan for the Danish market.</div>
+        <span class="prod-tag" data-i="pt10">Interactive Playbook</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ PROCESS ══ -->
+  <section id="process" class="fu">
+    <p class="sec-label" data-i="proc-label">How we work</p>
+    <h2 class="sec-title" data-i="proc-title">From idea to launch in 4 steps</h2>
+    <p class="sec-sub" data-i="proc-sub">A clear, fast, and transparent process — you always know what's happening and when.</p>
+
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4 data-i="s1-h">Discovery call</h4>
+        <p data-i="s1-p">We discuss your business, target audience, and goals. I identify which product will deliver the most value.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4 data-i="s2-h">Strategy & concept</h4>
+        <p data-i="s2-p">I prepare the product concept, content structure, and design brief tailored to your brand and market.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4 data-i="s3-h">Build & test</h4>
+        <p data-i="s3-p">I build the product using AI and no-code tools, test all scenarios, and prepare it for launch.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4 data-i="s4-h">Launch & support</h4>
+        <p data-i="s4-p">We launch together. I provide onboarding, documentation, and ongoing support to ensure results.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ WHY ME ══ -->
+  <section class="fu">
+    <p class="sec-label" data-i="why-label">Why choose me</p>
+    <h2 class="sec-title" data-i="why-title">What makes me different</h2>
+    <p class="sec-sub" data-i="why-sub">I'm not just a developer — I'm a marketing strategist who builds products that solve real business problems.</p>
+
+    <div class="why-grid">
+      <div class="why-card wc1">
+        <div class="why-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h4 data-i="wh1">Strategy-first approach</h4>
+        <p data-i="wp1">Every product starts with a clear marketing strategy — not just design. You get a tool that drives real business results.</p>
+      </div>
+      <div class="why-card wc2">
+        <div class="why-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h4 data-i="wh2">Fast time-to-market</h4>
+        <p data-i="wp2">Using modern AI and no-code tools I deliver fully functional products in days — not months. No development team needed.</p>
+      </div>
+      <div class="why-card wc3">
+        <div class="why-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h4 data-i="wh3">Deep local knowledge</h4>
+        <p data-i="wp3">I understand the Danish market, culture, and consumer behaviour — every product is built for Scandinavian audiences, not copy-pasted from other markets.</p>
+      </div>
+      <div class="why-card wc4">
+        <div class="why-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h4 data-i="wh4">Cost-effective solution</h4>
+        <p data-i="wp4">Compared to hiring a full agency or dev team, you get a higher-quality strategic product at 3–5x lower cost and in a fraction of the time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FINAL CTA ══ -->
+  <div class="final-cta fu" id="contact">
+    <h2><span class="gt" data-i="fc-h">Let's build your product together</span></h2>
+    <p data-i="fc-p">Tell me about your business and goals — I'll suggest the best AI digital product that fits your niche, audience, and budget. First consultation is free.</p>
+
+    <button class="btn-main" style="margin:0 auto;" onclick="alert(ctaMsg())">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-i="fc-btn">Book a free consultation →</span>
+    </button>
+
+    <div class="contact-row">
+      <a href="mailto:hello@marketingtools.dk" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        hello@marketingtools.dk
+      </a>
+      <a href="#" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="#" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m4 4V7"/></svg>
+        Telegram
+      </a>
+    </div>
+  </div>
+
+</div><!-- /w -->
+
+<footer>
+  <p>© 2025 <a href="#">MarketingTools.dk</a> · Copenhagen, Denmark · MBA Marketing Strategist</p>
+  <p style="margin-top:6px"><a href="#" data-i="fp">Privacy Policy</a> · <a href="#" data-i="ft">Terms</a></p>
+</footer>
+
+<script>
+const T = {
+  en: {
+    nav1:"About", nav2:"Products", nav3:"Process", nav4:"Contact", "nav-cta":"Let's talk →",
+    badge:"Available for new projects · Denmark",
+    h1a:"I create AI digital products", h1b:"for your business",
+    "hero-p":"Marketing strategist with MBA. I design and build AI-powered digital tools — quizzes, calculators, funnels, bots and landing pages — that attract clients, generate leads and automate your marketing.",
+    cta1:"Discuss your project", cta2:"See what I create",
+    t1:"MBA in Marketing", t2:"10+ years in digital marketing", t3:"Danish & Scandinavian market", t4:"AI-powered no-code tools",
+    n1:"Years in marketing", n2:"Projects completed", n3:"AI product types", n4:"Languages: EN · DA · RU",
+    "ab-label":"About me", "ab-title":"Strategy meets technology",
+    "ab-sub":"I combine deep marketing expertise with modern AI tools to build products that actually grow your business.",
+    "ab1-h":"MBA · Marketing Strategist", "ab1-p":"Academic foundation in marketing strategy combined with 10+ years of hands-on experience in digital marketing, growth, and brand building across multiple industries.",
+    "ab2-h":"AI Product Creator", "ab2-p":"I design and build AI-powered digital products without writing code — from audit tools and calculators to email funnels and content generators — fast and affordable.",
+    "ab3-h":"Danish Market Expert", "ab3-p":"Deep understanding of Danish consumer behaviour, B2B culture, and market dynamics. Every product I create is adapted to Scandinavian standards and values.",
+    "ab4-h":"Fast delivery · No code", "ab4-p":"Using modern no-code and AI platforms I deliver ready products in days, not months — at a fraction of the cost of a traditional agency or development team.",
+    "pr-label":"What I create", "pr-title":"10 types of AI digital products",
+    "pr-sub":"Each product is tailored to your niche, audience, and business goals. I can build any of these for your project.",
+    pn1:"01 · Audit Tool", pd1:"AI quiz that diagnoses marketing problems and delivers a personalised PDF report with growth priorities.", pt1:"Quiz + PDF Report",
+    pn2:"02 · Brand Tool", pd2:"Generates a unique brand tone of voice with text examples ready to use across all channels.", pt2:"Web App · SaaS",
+    pn3:"03 · Content Tool", pd3:"Monthly AI content plan with post topics, hooks and copy tailored for the Danish B2B audience.", pt3:"Bot / Template",
+    pn4:"04 · Calculator", pd4:"Calculates optimal pricing structure based on costs, competitors, and target margin with market benchmarks.", pt4:"Interactive Calculator",
+    pn5:"05 · Research Tool", pd5:"Builds a detailed ideal customer profile with pains, motivations, objections, and communication channels.", pt5:"Quiz + PDF Persona",
+    pn6:"06 · Funnel", pd6:"Ready email funnel with AI copywriting adapted for Danish market — from first touch to purchase.", pt6:"Email Funnel",
+    pn7:"07 · ESG Toolkit", pd7:"Frameworks, checklists and templates for brands that want to communicate sustainability without greenwashing.", pt7:"Digital Toolkit",
+    pn8:"08 · Optimizer", pd8:"Recommends how to split ad budget across Meta, Google, LinkedIn and TikTok with projected CPL and ROAS.", pt8:"Calculator + Report",
+    pn9:"09 · Copywriting", pd9:"AI copywriter that writes landing page texts, headlines and CTAs optimised for conversion in Danish and English.", pt9:"SaaS · Web App",
+    pn10:"10 · Strategy", pd10:"Full go-to-market strategy with channels, budget, KPIs and 90-day action plan for the Danish market.", pt10:"Interactive Playbook",
+    "proc-label":"How we work", "proc-title":"From idea to launch in 4 steps",
+    "proc-sub":"A clear, fast, and transparent process — you always know what's happening and when.",
+    "s1-h":"Discovery call", "s1-p":"We discuss your business, target audience, and goals. I identify which product will deliver the most value.",
+    "s2-h":"Strategy & concept", "s2-p":"I prepare the product concept, content structure, and design brief tailored to your brand and market.",
+    "s3-h":"Build & test", "s3-p":"I build the product using AI and no-code tools, test all scenarios, and prepare it for launch.",
+    "s4-h":"Launch & support", "s4-p":"We launch together. I provide onboarding, documentation, and ongoing support to ensure results.",
+    "why-label":"Why choose me", "why-title":"What makes me different",
+    "why-sub":"I'm not just a developer — I'm a marketing strategist who builds products that solve real business problems.",
+    wh1:"Strategy-first approach", wp1:"Every product starts with a clear marketing strategy — not just design. You get a tool that drives real business results.",
+    wh2:"Fast time-to-market", wp2:"Using modern AI and no-code tools I deliver fully functional products in days — not months. No development team needed.",
+    wh3:"Deep local knowledge", wp3:"I understand the Danish market, culture, and consumer behaviour — every product is built for Scandinavian audiences, not copy-pasted from other markets.",
+    wh4:"Cost-effective solution", wp4:"Compared to hiring a full agency or dev team, you get a higher-quality strategic product at 3–5x lower cost and in a fraction of the time.",
+    "fc-h":"Let's build your product together",
+    "fc-p":"Tell me about your business and goals — I'll suggest the best AI digital product that fits your niche, audience, and budget. First consultation is free.",
+    "fc-btn":"Book a free consultation →",
+    fp:"Privacy Policy", ft:"Terms",
+    "cta-alert":"Great! Let's talk. Please email: hello@marketingtools.dk"
+  },
+  da: {
+    nav1:"Om mig", nav2:"Produkter", nav3:"Proces", nav4:"Kontakt", "nav-cta":"Lad os tale →",
+    badge:"Tilgængelig for nye projekter · Danmark",
+    h1a:"Jeg skaber AI digitale produkter", h1b:"til din virksomhed",
+    "hero-p":"Marketingstrateg med MBA. Jeg designer og bygger AI-drevne digitale værktøjer — quizzer, beregner, tragte, bots og landingssider — der tiltrækker kunder, genererer leads og automatiserer din markedsføring.",
+    cta1:"Diskuter dit projekt", cta2:"Se hvad jeg skaber",
+    t1:"MBA i markedsføring", t2:"10+ års digital erfaring", t3:"Dansk og skandinavisk marked", t4:"AI no-code værktøjer",
+    n1:"År i markedsføring", n2:"Afsluttede projekter", n3:"AI-produkttyper", n4:"Sprog: EN · DA · RU",
+    "ab-label":"Om mig", "ab-title":"Strategi møder teknologi",
+    "ab-sub":"Jeg kombinerer dyb marketingekspertise med moderne AI-værktøjer for at bygge produkter, der faktisk vækster din virksomhed.",
+    "ab1-h":"MBA · Marketingstrateg", "ab1-p":"Akademisk fundament i marketingstrategi kombineret med 10+ års praktisk erfaring inden for digital markedsføring, vækst og branding på tværs af brancher.",
+    "ab2-h":"AI-produktskaber", "ab2-p":"Jeg designer og bygger AI-drevne digitale produkter uden at skrive kode — fra auditværktøjer og beregner til emailtragte og indholdsgeneratorer — hurtigt og overkommeligt.",
+    "ab3-h":"Dansk markedsekspert", "ab3-p":"Dyb forståelse af dansk forbrugeradfærd, B2B-kultur og markedsdynamik. Hvert produkt jeg skaber er tilpasset skandinaviske standarder og værdier.",
+    "ab4-h":"Hurtig levering · No-code", "ab4-p":"Ved hjælp af moderne no-code og AI-platforme leverer jeg færdige produkter på dage, ikke måneder — til en brøkdel af prisen for et traditionelt bureau.",
+    "pr-label":"Hvad jeg skaber", "pr-title":"10 typer AI digitale produkter",
+    "pr-sub":"Hvert produkt er skræddersyet til din niche, målgruppe og forretningsmål. Jeg kan bygge enhver af disse til dit projekt.",
+    pn1:"01 · Auditværktøj", pd1:"AI-quiz der diagnosticerer marketingproblemer og leverer en personlig PDF-rapport med vækstprioriteter.", pt1:"Quiz + PDF-rapport",
+    pn2:"02 · Brandværktøj", pd2:"Genererer en unik brand tone of voice med teksteksempler klar til brug på tværs af alle kanaler.", pt2:"Web App · SaaS",
+    pn3:"03 · Indholdsværktøj", pd3:"Månedlig AI-indholdsplan med postemner, hooks og tekst tilpasset det danske B2B-publikum.", pt3:"Bot / Skabelon",
+    pn4:"04 · Beregner", pd4:"Beregner optimal prisstruktur baseret på omkostninger, konkurrenter og målmargin med markedsbenchmarks.", pt4:"Interaktiv beregner",
+    pn5:"05 · Forskningsværktøj", pd5:"Bygger en detaljeret ideel kundeprofil med smertepunkter, motivationer, indvendinger og kommunikationskanaler.", pt5:"Quiz + PDF-persona",
+    pn6:"06 · Tragt", pd6:"Færdig emailtragt med AI-copywriting tilpasset det danske marked — fra første kontakt til køb.", pt6:"Email-tragt",
+    pn7:"07 · ESG-sæt", pd7:"Rammer, tjeklister og skabeloner til brands der vil kommunikere bæredygtighed uden greenwashing.", pt7:"Digitalt sæt",
+    pn8:"08 · Optimering", pd8:"Anbefaler hvordan annoncebudget fordeles på Meta, Google, LinkedIn og TikTok med forventet CPL og ROAS.", pt8:"Beregner + rapport",
+    pn9:"09 · Copywriting", pd9:"AI-tekstforfatter der skriver landingssidetekster, overskrifter og CTA'er optimeret til konvertering.", pt9:"SaaS · Web App",
+    pn10:"10 · Strategi", pd10:"Fuld go-to-market-strategi med kanaler, budget, KPI'er og 90-dages handlingsplan for det danske marked.", pt10:"Interaktivt playbook",
+    "proc-label":"Sådan arbejder vi", "proc-title":"Fra idé til lancering i 4 trin",
+    "proc-sub":"En klar, hurtig og transparent proces — du ved altid hvad der sker og hvornår.",
+    "s1-h":"Opdagelsessamtale", "s1-p":"Vi diskuterer din virksomhed, målgruppe og mål. Jeg identificerer hvilket produkt vil give mest værdi.",
+    "s2-h":"Strategi og koncept", "s2-p":"Jeg forbereder produktkonceptet, indholdsstrukturen og designbriefet tilpasset dit brand og marked.",
+    "s3-h":"Byg og test", "s3-p":"Jeg bygger produktet med AI og no-code værktøjer, tester alle scenarier og forbereder det til lancering.",
+    "s4-h":"Lancering og support", "s4-p":"Vi lancerer sammen. Jeg giver onboarding, dokumentation og løbende support for at sikre resultater.",
+    "why-label":"Hvorfor vælge mig", "why-title":"Hvad gør mig anderledes",
+    "why-sub":"Jeg er ikke bare en udvikler — jeg er en marketingstrateg der bygger produkter som løser rigtige forretningsproblemer.",
+    wh1:"Strategi-først tilgang", wp1:"Hvert produkt starter med en klar marketingstrategi — ikke bare design. Du får et værktøj der driver rigtige forretningsresultater.",
+    wh2:"Hurtig tid til marked", wp2:"Med moderne AI og no-code leverer jeg fuldt funktionelle produkter på dage — ikke måneder. Ingen udviklerteam nødvendigt.",
+    wh3:"Dyb lokal viden", wp3:"Jeg forstår det danske marked, kultur og forbrugeradfærd — hvert produkt er bygget til skandinaviske målgrupper.",
+    wh4:"Omkostningseffektiv løsning", wp4:"Sammenlignet med at hyre et bureau eller udviklingshold får du et bedre strategisk produkt til 3–5x lavere pris.",
+    "fc-h":"Lad os bygge dit produkt sammen",
+    "fc-p":"Fortæl mig om din virksomhed og mål — jeg foreslår det bedste AI-produkt der passer til din niche, målgruppe og budget. Første konsultation er gratis.",
+    "fc-btn":"Book en gratis konsultation →",
+    fp:"Privatlivspolitik", ft:"Vilkår",
+    "cta-alert":"Fantastisk! Lad os tale. Skriv til: hello@marketingtools.dk"
+  },
+  ru: {
+    nav1:"Обо мне", nav2:"Продукты", nav3:"Процесс", nav4:"Контакт", "nav-cta":"Обсудить →",
+    badge:"Открыт для новых проектов · Дания",
+    h1a:"Создаю AI цифровые продукты", h1b:"для вашего бизнеса",
+    "hero-p":"Маркетинг-стратег со степенью MBA. Разрабатываю AI-инструменты — квизы, калькуляторы, воронки, боты и лендинги — которые привлекают клиентов, генерируют лиды и автоматизируют маркетинг.",
+    cta1:"Обсудить проект", cta2:"Посмотреть продукты",
+    t1:"MBA в маркетинге", t2:"10+ лет в digital", t3:"Датский и скандинавский рынок", t4:"AI no-code инструменты",
+    n1:"Лет в маркетинге", n2:"Проектов завершено", n3:"Типов AI-продуктов", n4:"Языки: EN · DA · RU",
+    "ab-label":"Обо мне", "ab-title":"Стратегия встречает технологии",
+    "ab-sub":"Я объединяю глубокую экспертизу в маркетинге с современными AI-инструментами для создания продуктов, которые реально растят бизнес.",
+    "ab1-h":"MBA · Маркетинг-стратег", "ab1-p":"Академическая база в маркетинговой стратегии и 10+ лет практики в digital-маркетинге, росте бизнеса и брендинге в различных нишах.",
+    "ab2-h":"Создатель AI-продуктов", "ab2-p":"Проектирую и создаю AI цифровые продукты без написания кода — от аудит-инструментов и калькуляторов до email-воронок и генераторов контента. Быстро и доступно.",
+    "ab3-h":"Эксперт по датскому рынку", "ab3-p":"Глубокое понимание поведения датских потребителей, B2B-культуры и рыночной динамики. Каждый продукт адаптирован под скандинавские стандарты и ценности.",
+    "ab4-h":"Быстрая доставка · No-code", "ab4-p":"Используя современные no-code и AI платформы, создаю готовые продукты за дни, а не месяцы — по цене в разы ниже, чем у традиционного агентства.",
+    "pr-label":"Что я создаю", "pr-title":"10 типов AI цифровых продуктов",
+    "pr-sub":"Каждый продукт настраивается под вашу нишу, аудиторию и бизнес-цели. Могу создать любой из них под ваш проект.",
+    pn1:"01 · Аудит", pd1:"AI-квиз, который диагностирует маркетинговые проблемы и выдаёт персональный PDF-отчёт с приоритетами роста.", pt1:"Квиз + PDF-отчёт",
+    pn2:"02 · Бренд", pd2:"Генерирует уникальный голос бренда с готовыми примерами текстов для всех каналов коммуникации.", pt2:"Веб-приложение · SaaS",
+    pn3:"03 · Контент", pd3:"Ежемесячный AI-контент-план с темами, хуками и текстами постов для датской B2B-аудитории.", pt3:"Бот / Шаблон",
+    pn4:"04 · Калькулятор", pd4:"Рассчитывает оптимальную структуру цен на основе затрат, конкурентов и целевой маржи с бенчмарками рынка.", pt4:"Интерактивный калькулятор",
+    pn5:"05 · Исследование", pd5:"Создаёт детальный портрет идеального клиента с болями, мотивами, возражениями и каналами коммуникации.", pt5:"Квиз + PDF-персона",
+    pn6:"06 · Воронка", pd6:"Готовая email-воронка с AI-копирайтингом для датского рынка — от первого касания до покупки.", pt6:"Email-воронка",
+    pn7:"07 · ESG", pd7:"Фреймворки, чек-листы и шаблоны для брендов, которые хотят честно коммуницировать экологичность.", pt7:"Цифровой набор",
+    pn8:"08 · Оптимизация", pd8:"Рекомендует распределение рекламного бюджета между Meta, Google, LinkedIn и TikTok с прогнозом CPL и ROAS.", pt8:"Калькулятор + отчёт",
+    pn9:"09 · Копирайтинг", pd9:"AI-копирайтер, пишущий тексты для лендингов, заголовки и CTA, оптимизированные под конверсию.", pt9:"SaaS · Веб-приложение",
+    pn10:"10 · Стратегия", pd10:"Полная стратегия выхода на рынок с каналами, бюджетом, KPI и планом первых 90 дней для датского рынка.", pt10:"Интерактивный плейбук",
+    "proc-label":"Как мы работаем", "proc-title":"От идеи до запуска за 4 шага",
+    "proc-sub":"Чёткий, быстрый и прозрачный процесс — вы всегда знаете, что происходит и когда.",
+    "s1-h":"Вводная встреча", "s1-p":"Обсуждаем бизнес, целевую аудиторию и цели. Определяю, какой продукт принесёт наибольшую ценность.",
+    "s2-h":"Стратегия и концепция", "s2-p":"Готовлю концепцию продукта, структуру контента и дизайн-бриф под ваш бренд и рынок.",
+    "s3-h":"Разработка и тест", "s3-p":"Создаю продукт с помощью AI и no-code инструментов, тестирую все сценарии и готовлю к запуску.",
+    "s4-h":"Запуск и поддержка", "s4-p":"Запускаем вместе. Провожу онбординг, готовлю документацию и обеспечиваю поддержку для достижения результата.",
+    "why-label":"Почему я", "why-title":"Чем я отличаюсь",
+    "why-sub":"Я не просто разработчик — я маркетинг-стратег, который создаёт продукты, решающие реальные бизнес-задачи.",
+    wh1:"Стратегия прежде всего", wp1:"Каждый продукт начинается с чёткой маркетинговой стратегии, а не просто дизайна. Вы получаете инструмент, который даёт реальный бизнес-результат.",
+    wh2:"Быстрый вывод на рынок", wp2:"С помощью AI и no-code создаю полностью функциональные продукты за дни, а не месяцы. Команда разработчиков не нужна.",
+    wh3:"Знание местного рынка", wp3:"Понимаю датский рынок, культуру и поведение потребителей — каждый продукт создан для скандинавской аудитории, а не скопирован с других рынков.",
+    wh4:"Экономичное решение", wp4:"По сравнению с агентством или командой разработчиков вы получаете более качественный стратегический продукт в 3–5 раз дешевле и в разы быстрее.",
+    "fc-h":"Давайте создадим ваш продукт вместе",
+    "fc-p":"Расскажите о вашем бизнесе и целях — предложу лучший AI-продукт под вашу нишу, аудиторию и бюджет. Первая консультация бесплатна.",
+    "fc-btn":"Записаться на бесплатную консультацию →",
+    fp:"Политика конфиденциальности", ft:"Условия",
+    "cta-alert":"Отлично! Напишите на: hello@marketingtools.dk"
+  }
+};
+
+let lang = 'en';
+
+function setLang(l) {
+  lang = l;
+  const d = T[l];
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.getAttribute('data-i');
+    if (d[k]) el.textContent = d[k];
+  });
+  document.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.textContent.toLowerCase() === l));
+  document.documentElement.lang = l;
+}
+
+function ctaMsg() { return T[lang]['cta-alert']; }
+function scrollTo(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+// fade-in on scroll
+const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('on'); }), {threshold:.1});
+document.querySelectorAll('.fu').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
